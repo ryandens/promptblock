@@ -15,16 +15,17 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 26
-      # Socket Firewall: routes package downloads through a local proxy that
-      # blocks known-malicious packages at install time. No API key needed.
-      - uses: socketdev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
-        with:
-          mode: firewall-free
       # Reads the pnpm version from the "packageManager" field in package.json.
       - name: Setup pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
         with:
           cache: true
+      # Set up pnpm first so Socket keeps its wrapper first on PATH.
+      # Socket Firewall: routes package downloads through a local proxy that
+      # blocks known-malicious packages at install time. No API key needed.
+      - uses: socketdev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with:
+          mode: firewall-free
       # `sfw` wraps the package manager so the install goes through the firewall.
       - name: Install dependencies
         run: sfw pnpm install --frozen-lockfile
